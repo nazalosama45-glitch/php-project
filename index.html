@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Management System</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="background-elements">
+        <div class="circle circle-1"></div>
+        <div class="circle circle-2"></div>
+    </div>
+    <div class="app-container">
+        <header>
+            <h1>Employee Manager</h1>
+            <p>Streamlined SQL-connected employee database</p>
+        </header>
+        <nav class="action-menu">
+            <button class="nav-btn" data-action="insert">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"></path></svg>
+                Insert New Employee
+            </button>
+            <button class="nav-btn" data-action="delete">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"></path></svg>
+                Delete Employee
+            </button>
+            <button class="nav-btn" data-action="search">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
+                Search Employee
+            </button>
+            <button class="nav-btn" data-action="edit">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                Edit Info
+            </button>
+            <button class="nav-btn active" data-action="showAll">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"></path></svg>
+                Show All Employees
+            </button>
+        </nav>
+        <main class="content-area">
+            <!-- Notifications -->
+            <div id="notification" class="notification hidden"></div>
+            <!-- Views -->
+            <div id="view-insert" class="view hidden">
+                <h2>Add New Employee</h2>
+                <form id="form-insert" class="glass-form">
+                    <div class="form-group">
+                        <label for="ins-name">Full Name</label>
+                        <input type="text" id="ins-name" name="name" required placeholder="John Doe">
+                    </div>
+                    <div class="form-group">
+                        <label for="ins-gender">Gender</label>
+                        <select id="ins-gender" name="gender" required>
+                            <option value="M">Male</option>
+                            <option value="F">Female</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="ins-email">Email Address</label>
+                        <input type="email" id="ins-email" name="email" required placeholder="john@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="ins-phone">Phone Number</label>
+                        <input type="tel" id="ins-phone" name="phone" required placeholder="0123456789" maxlength="10" minlength="10" pattern="[0-9]{10}" title="Phone number must be exactly 10 digits">
+                    </div>
+                    <div class="form-group">
+                        <label for="ins-position">Position</label>
+                        <input type="text" id="ins-position" name="position" required placeholder="Software Engineer">
+                    </div>
+                    <div class="form-group">
+                        <label for="ins-salary">Salary</label>
+                        <input type="number" id="ins-salary" name="salary" required placeholder="75000">
+                    </div>
+                    <button type="submit" class="submit-btn">Save Employee</button>
+                </form>
+            </div>
+            <div id="view-delete" class="view hidden">
+                <h2>Delete Employee</h2>
+                <form id="form-delete-fetch" class="glass-form flex-row">
+                    <div class="form-group flex-grow">
+                        <label for="del-id">Employee ID</label>
+                        <input type="number" id="del-id" name="id" required placeholder="Enter ID to fetch">
+                    </div>
+                    <button type="submit" class="submit-btn align-bottom">Find Employee</button>
+                </form>
+                
+                <div id="delete-info" class="glass-form mt-4 hidden">
+                    <h3 style="color: var(--danger-color); margin-bottom: 1rem;">Are you sure you want to delete?</h3>
+                    <div class="table-container">
+                        <table class="glass-table">
+                            <tbody id="delete-info-tbody">
+                                <!-- Info injected here -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <form id="form-delete-confirm" style="margin-top: 1rem;">
+                        <input type="hidden" id="confirm-del-id">
+                        <button type="submit" class="submit-btn danger">Yes, Delete Employee</button>
+                    </form>
+                </div>
+            </div>
+            <div id="view-search" class="view hidden">
+                <h2>Search Employee</h2>
+                <form id="form-search" class="glass-form">
+                    <div class="form-group">
+                        <label for="search-query">Search by Name or Position</label>
+                        <input type="text" id="search-query" name="query" required placeholder="Enter search term...">
+                    </div>
+                    <button type="submit" class="submit-btn">Search</button>
+                </form>
+                <div id="search-results" class="table-container mt-4 hidden">
+                    <!-- Search results table will be injected here -->
+                </div>
+            </div>
+            <div id="view-edit" class="view hidden">
+                <h2>Edit Employee Info</h2>
+                <form id="form-edit-fetch" class="glass-form flex-row">
+                    <div class="form-group flex-grow">
+                        <label for="edit-id">Employee ID</label>
+                        <input type="number" id="edit-id" name="id" required placeholder="Enter ID to fetch">
+                    </div>
+                    <button type="submit" class="submit-btn align-bottom">Fetch</button>
+                </form>
+                
+                <form id="form-edit-save" class="glass-form mt-4 hidden">
+                    <input type="hidden" id="upd-id" name="id">
+                    <div class="form-group">
+                        <label for="upd-name">Full Name</label>
+                        <input type="text" id="upd-name" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="upd-gender">Gender</label>
+                        <select id="upd-gender" name="gender" required>
+                            <option value="M">Male</option>
+                            <option value="F">Female</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="upd-email">Email Address</label>
+                        <input type="email" id="upd-email" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="upd-phone">Phone Number</label>
+                        <input type="tel" id="upd-phone" name="phone" required maxlength="10" minlength="10" pattern="[0-9]{10}" title="Phone number must be exactly 10 digits">
+                    </div>
+                    <div class="form-group">
+                        <label for="upd-position">Position</label>
+                        <input type="text" id="upd-position" name="position" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="upd-salary">Salary</label>
+                        <input type="number" id="upd-salary" name="salary" required>
+                    </div>
+                    <button type="submit" class="submit-btn">Update Information</button>
+                </form>
+            </div>
+            <div id="view-showAll" class="view">
+                <div class="view-header">
+                    <h2>All Employees</h2>
+                    <button id="refresh-all" class="icon-btn" title="Refresh">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"></path></svg>
+                    </button>
+                </div>
+                <div class="table-container">
+                    <table class="glass-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Gender</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Position</th>
+                                <th>Salary</th>
+                                <th>Joined</th>
+                            </tr>
+                        </thead>
+                        <tbody id="all-employees-tbody">
+                            <!-- Data will be injected here -->
+                            <tr>
+                                <td colspan="8" class="text-center loading">Loading data...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
